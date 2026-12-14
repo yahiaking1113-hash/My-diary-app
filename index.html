@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7657d6">
+<title>مي دياري | My Diary</title>
+<style>
+:root{--bg:#f7f5fc;--panel:#fff;--text:#252238;--muted:#817b94;--line:#eeeaf6;--accent:#7657d6;--shadow:0 12px 35px #38266b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;min-height:100vh}
+body.dark{--bg:#171522;--panel:#211e30;--text:#f4f0ff;--muted:#aaa2bd;--line:#373147;--shadow:0 12px 35px #0004}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0}
+.shell{max-width:1100px;margin:auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#a88bf8,#6d4dcc);display:grid;place-items:center;color:white;font-size:25px;box-shadow:var(--shadow)}
+h1{font-size:22px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.actions{display:flex;gap:8px;align-items:center}.iconbtn,.softbtn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+.primary{background:var(--accent);color:white;border-radius:12px;padding:11px 16px;font-weight:bold}
+main{display:grid;grid-template-columns:290px 1fr;gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.auth{max-width:440px;margin:8vh auto;text-align:center}.auth .logo{margin:0 auto 14px}
+input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;outline:none}
+input:focus,textarea:focus{border-color:var(--accent)}.auth input{margin:7px 0;direction:ltr;text-align:left}
+.auth .primary{width:100%;margin-top:10px}.auth a{color:var(--accent);cursor:pointer}
+.search{margin-bottom:14px}.side-title{font-weight:bold;margin:5px 0 14px}
+.note-list{display:grid;gap:9px;max-height:58vh;overflow:auto}
+.note-item{padding:12px;border-radius:13px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-align:right}
+.note-item.active{outline:2px solid var(--accent)}.note-item strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-item small{display:block;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor{min-height:570px;display:flex;flex-direction:column;gap:12px}
+#title{font-size:22px;font-weight:bold;background:transparent;border:0;padding:8px 2px}
+#body{resize:vertical;flex:1;min-height:350px;line-height:1.9;background:transparent;border:0;padding:8px 2px}
+.editorbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.colors{display:flex;gap:8px}.dot{width:23px;height:23px;border-radius:50%;border:2px solid #ffffff99}
+.status{color:var(--muted);font-size:12px}.hidden{display:none!important}
+.empty{text-align:center;color:var(--muted);padding:70px 10px}.empty b{display:block;color:var(--text);font-size:18px;margin:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#29243a;color:white;padding:11px 18px;border-radius:12px;box-shadow:var(--shadow);z-index:5}
+@media(max-width:760px){.shell{padding:15px}main{grid-template-columns:1fr}.note-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:260px}.editor{min-height:470px}#body{min-height:280px}header{align-items:flex-start}.actions .softbtn{display:none}}
+</style>
+</head>
+<body>
+<div id="authView" class="shell auth">
+ <div class="logo">✎</div><h1>مي دياري</h1><div class="sub">مساحتك الخاصة لأفكارك وذكرياتك</div>
+ <div class="panel" style="margin-top:22px;text-align:right">
+  <h2 id="authTitle" style="text-align:center;margin-top:0">تسجيل الدخول</h2>
+  <input id="email" type="email" placeholder="البريد الإلكتروني">
+  <input id="password" type="password" placeholder="كلمة المرور">
+  <button id="authBtn" class="primary">دخول</button>
+  <p style="text-align:center;font-size:13px;color:var(--muted)"><span id="authHint">ليس لديك حساب؟</span> <a id="switchAuth">إنشاء حساب</a></p>
+ </div>
+ <p class="sub">ملاحظاتك محفوظة على الإنترنت في حسابك.</p>
+</div>
+<div id="appView" class="shell hidden">
+ <header>
+  <div class="brand"><div class="logo">✎</div><div><h1>مي دياري</h1><div class="sub">كل يوم حكاية جديدة ✨</div></div></div>
+  <div class="actions"><button id="themeBtn" class="iconbtn" title="الوضع الليلي">☾</button><button id="logoutBtn" class="softbtn">تسجيل الخروج</button><button id="newBtn" class="primary">＋ ملاحظة جديدة</button></div>
+ </header>
+ <main>
+  <aside class="panel">
+   <input id="search" class="search" placeholder="ابحث في مذكراتك...">
+   <div class="side-title">مذكراتي <span id="count" class="sub"></span></div>
+   <div id="noteList" class="note-list"></div>
+  </aside>
+  <section class="panel editor" id="editor">
+   <input id="title" placeholder="عنوان الملاحظة">
+   <textarea id="body" placeholder="اكتب ما يدور في بالك..."></textarea>
+   <div class="editorbar">
+    <div><div class="sub" style="margin-bottom:8px">لون الملاحظة</div><div class="colors">
+     <button class="dot" data-color="#fff1f4" style="background:#f7b8c8"></button><button class="dot" data-color="#fff4d8" style="background:#f0cf77"></button><button class="dot" data-color="#e6f7ed" style="background:#8bd0a7"></button><button class="dot" data-color="#e9e5ff" style="background:#aa9aef"></button><button class="dot" data-color="#e4f3ff" style="background:#8fc8ed"></button>
+    </div></div>
+    <div style="display:flex;gap:8px;align-items:center"><span id="saveStatus" class="status">جاهز</span><button id="deleteBtn" class="softbtn">حذف</button></div>
+   </div>
+  </section>
+ </main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ضع بيانات مشروع Firebase هنا بعد إنشائه (التعليمات في README).
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("YOUR_"));
+const $ = id => document.getElementById(id);
+let app, auth, db, currentUser=null, notes=[], activeId=null, stopNotes=null, registerMode=false, saveTimer=null, activeColor="#fff1f4";
+function toast(msg){$("toast").textContent=msg;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),2600)}
+function showAuth(){ $("authView").classList.remove("hidden");$("appView").classList.add("hidden"); }
+function showApp(){ $("authView").classList.add("hidden");$("appView").classList.remove("hidden"); }
+function esc(s=""){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){
+ const q=$("search").value.trim().toLowerCase(), filtered=notes.filter(n=>(n.title||"").toLowerCase().includes(q)||(n.body||"").toLowerCase().includes(q));
+ $("count").textContent=`(${notes.length})`;
+ $("noteList").innerHTML=filtered.length?filtered.map(n=>`<div class="note-item ${n.id===activeId?'active':''}" data-id="${n.id}"><strong>${esc(n.title||"بدون عنوان")}</strong><small>${esc((n.body||"").slice(0,70)||"ملاحظة فارغة")}</small></div>`).join(""):'<div class="empty">لا توجد ملاحظات بعد</div>';
+ document.querySelectorAll(".note-item").forEach(el=>el.onclick=()=>selectNote(el.dataset.id));
+}
+function selectNote(id){activeId=id;const n=notes.find(x=>x.id===id);if(!n)return;$("title").value=n.title||"";$("body").value=n.body||"";activeColor=n.color||"#fff1f4";$("editor").style.background=activeColor;render();}
+function blankEditor(){activeId=null;$("title").value="";$("body").value="";activeColor="#fff1f4";$("editor").style.background="var(--panel)";$("saveStatus").textContent="ملاحظة جديدة";render();}
+async function save(){
+ if(!currentUser)return;
+ const title=$("title").value.trim(), body=$("body").value;
+ if(!title&&!body){$("saveStatus").textContent="اكتب شيئًا للحفظ";return;}
+ $("saveStatus").textContent="جارٍ الحفظ...";
+ try{
+  if(activeId){await updateDoc(doc(db,"users",currentUser.uid,"notes",activeId),{title,body,color:activeColor,updatedAt:serverTimestamp()});}
+  else{const ref=await addDoc(collection(db,"users",currentUser.uid,"notes"),{title,body,color:activeColor,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});activeId=ref.id;}
+  $("saveStatus").textContent="تم الحفظ أونلاين ✓";
+ }catch(e){$("saveStatus").textContent="تعذر الحفظ";toast("تحقق من اتصال الإنترنت وإعدادات Firebase");}
+}
+function scheduleSave(){ $("saveStatus").textContent="تغييرات غير محفوظة";clearTimeout(saveTimer);saveTimer=setTimeout(save,650);}
+$("authBtn").onclick=async()=>{
+ if(!configured){toast("أكمل إعداد Firebase أولاً — راجع ملف README");return;}
+ const email=$("email").value.trim(), password=$("password").value;
+ try{if(registerMode)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);}
+ catch(e){toast(e.code==="auth/email-already-in-use"?"البريد مستخدم بالفعل":e.code==="auth/invalid-credential"?"البريد أو كلمة المرور غير صحيحة":"تعذر الدخول: "+e.message);}
+};
+$("switchAuth").onclick=()=>{registerMode=!registerMode;$("authTitle").textContent=registerMode?"إنشاء حساب جديد":"تسجيل الدخول";$("authBtn").textContent=registerMode?"إنشاء الحساب":"دخول";$("authHint").textContent=registerMode?"لديك حساب بالفعل؟":"ليس لديك حساب؟";$("switchAuth").textContent=registerMode?"تسجيل الدخول":"إنشاء حساب";};
+$("logoutBtn").onclick=()=>signOut(auth);
+$("newBtn").onclick=blankEditor;
+$("title").oninput=scheduleSave;$("body").oninput=scheduleSave;
+document.querySelectorAll(".dot").forEach(b=>b.onclick=()=>{activeColor=b.dataset.color;$("editor").style.background=activeColor;scheduleSave();});
+$("deleteBtn").onclick=async()=>{if(!activeId)return toast("اختر ملاحظة أولاً");if(!confirm("هل تريد حذف هذه الملاحظة؟"))return;try{await deleteDoc(doc(db,"users",currentUser.uid,"notes",activeId));blankEditor();toast("تم حذف الملاحظة");}catch(e){toast("تعذر الحذف");}};
+$("search").oninput=render;
+$("themeBtn").onclick=()=>{document.body.classList.toggle("dark");$("themeBtn").textContent=document.body.classList.contains("dark")?"☀":"☾";};
+if(configured){
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+ onAuthStateChanged(auth,user=>{currentUser=user;if(user){showApp();if(stopNotes)stopNotes();const q=query(collection(db,"users",user.uid,"notes"),orderBy("updatedAt","desc"));stopNotes=onSnapshot(q,snap=>{notes=snap.docs.map(d=>({id:d.id,...d.data()}));if(activeId&&!notes.some(n=>n.id===activeId))blankEditor();render();if(activeId){const n=notes.find(x=>x.id===activeId);if(n&&document.activeElement!==$("title")&&document.activeElement!==$("body"))selectNote(activeId);}});}else{if(stopNotes)stopNotes();notes=[];activeId=null;showAuth();}});
+}else{showAuth();}
+</script>
+</body>
+</html>
